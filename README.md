@@ -145,13 +145,14 @@ On Linux and Windows, `ek init` asks for a local key passphrase and stores a pas
 
 ### `ek list`
 
-Lists key-value pairs in sorted key order.
+Lists keys in sorted order.
 
 ```sh
 ek list
+ek list --values
 ```
 
-Prints `KEY=value` lines.
+By default it prints only keys. `-v` / `--values` also prints each value as `KEY = value`.
 
 ### `ek get KEY`
 

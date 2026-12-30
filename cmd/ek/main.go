@@ -161,7 +161,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Usage:")
 	fmt.Fprintln(w, "  ek [--file PATH] init")
-	fmt.Fprintln(w, "  ek [--file PATH] list")
+	fmt.Fprintln(w, "  ek [--file PATH] list [-v|--values]")
 	fmt.Fprintln(w, "  ek [--file PATH] get KEY")
 	fmt.Fprintln(w, "  ek [--file PATH] set KEY [VALUE]")
 	fmt.Fprintln(w, "  ek [--file PATH] set KEY=VALUE [KEY=VALUE ...]")
@@ -230,6 +230,9 @@ func runInit(filePath string, args []string) error {
 
 func runList(filePath string, args []string) error {
 	fs := newFlagSet("list")
+	var showValues bool
+	fs.BoolVar(&showValues, "v", false, "print values as well as keys")
+	fs.BoolVar(&showValues, "values", false, "print values as well as keys")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -240,9 +243,12 @@ func runList(filePath string, args []string) error {
 	if err != nil {
 		return err
 	}
-	keys := sortedKeys(store.Entries)
-	for _, k := range keys {
-		fmt.Fprintf(os.Stdout, "%s = %s\n", k, store.Entries[k])
+	mode := listKeysOnly
+	if showValues {
+		mode = listWithValues
+	}
+	for _, line := range formatEntries(store.Entries, mode) {
+		fmt.Fprintln(os.Stdout, line)
 	}
 	return nil
 }
@@ -773,6 +779,27 @@ func promptLine(prompt string) (string, error) {
 		return "", err
 	}
 	return value, nil
+}
+
+type listMode int
+
+const (
+	listKeysOnly listMode = iota
+	listWithValues
+)
+
+// formatEntries renders sorted keys; values are appended only in listWithValues.
+func formatEntries(entries map[string]string, mode listMode) []string {
+	keys := sortedKeys(entries)
+	lines := make([]string, 0, len(keys))
+	for _, k := range keys {
+		if mode == listWithValues {
+			lines = append(lines, fmt.Sprintf("%s = %s", k, entries[k]))
+			continue
+		}
+		lines = append(lines, k)
+	}
+	return lines
 }
 
 func sortedKeys(m map[string]string) []string {

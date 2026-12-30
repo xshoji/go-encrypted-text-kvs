@@ -83,6 +83,20 @@ func TestParseSetArgsRejectsInvalidArguments(t *testing.T) {
 	}
 }
 
+func TestFormatEntries(t *testing.T) {
+	entries := map[string]string{"B": "2", "A": "1", "C": ""}
+
+	keys := formatEntries(entries, listKeysOnly)
+	if got, want := strings.Join(keys, ","), "A,B,C"; got != want {
+		t.Fatalf("keys = %q, want %q", got, want)
+	}
+
+	withValues := formatEntries(entries, listWithValues)
+	if got, want := strings.Join(withValues, ","), "A = 1,B = 2,C = "; got != want {
+		t.Fatalf("values = %q, want %q", got, want)
+	}
+}
+
 func TestShellQuote(t *testing.T) {
 	got := shellQuote("foo'bar")
 	want := `'foo'"'"'bar'`

@@ -57,7 +57,7 @@ Store file resolution order:
 Supported commands:
 
 - `init`
-- `list [--detail|-d]`
+- `list [-v|--values]`
 - `get KEY`
 - `set KEY [VALUE]` or `set KEY=VALUE [KEY=VALUE ...]`
 - `unset KEY`

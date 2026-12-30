@@ -134,10 +134,11 @@ ek init
 
 ### `ek list`
 
-key-value 一覧を key の辞書順で表示する。
+key の一覧を辞書順で表示する。
 
 ```sh
 ek list
+ek list --values
 ```
 
 処理:
@@ -145,13 +146,20 @@ ek list
 1. LocalAuthentication で認証する
 2. keystore から DEK を取得する
 3. KVS ファイルを復号する
-4. key-value を key の辞書順で stdout に出す
+4. key を key の辞書順で stdout に出す
 
-出力:
+デフォルトは key のみを出す。
 
 ```text
-API_TOKEN=xxxxx
-DB_PASSWORD=yyyyy
+API_TOKEN
+DB_PASSWORD
+```
+
+`-v` / `--values` を指定すると value も出す。
+
+```text
+API_TOKEN = xxxxx
+DB_PASSWORD = yyyyy
 ```
 
 空の KVS の場合は stdout なし、exit code `0` とする。
