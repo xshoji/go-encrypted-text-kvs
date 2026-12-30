@@ -167,7 +167,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w, "  ek [--file PATH] set KEY=VALUE [KEY=VALUE ...]")
 	fmt.Fprintln(w, "  ek [--file PATH] mv OLD_KEY NEW_KEY")
 	fmt.Fprintln(w, "  ek [--file PATH] copy [--ttl DURATION] KEY")
-	fmt.Fprintln(w, "  ek [--file PATH] unset KEY")
+	fmt.Fprintln(w, "  ek [--file PATH] unset KEY...")
 	fmt.Fprintln(w, "  ek [--file PATH] export-env [KEY...]")
 	fmt.Fprintln(w, "  ek [--file PATH] unset-env")
 	fmt.Fprintln(w, "  ek [--file PATH] destroy")
@@ -413,21 +413,28 @@ func runCopy(filePath string, args []string) error {
 }
 
 func runUnset(filePath string, args []string) error {
-	if len(args) != 1 {
+	if len(args) == 0 {
 		return usageError{"unset requires KEY"}
 	}
-	keyName := args[0]
-	if err := validateKey(keyName); err != nil {
-		return err
+	for _, k := range args {
+		if err := validateKey(k); err != nil {
+			return err
+		}
 	}
 	store, env, key, path, err := loadAuthenticatedStoreForWrite(filePath, "Authenticate to unset encrypted value")
 	if err != nil {
 		return err
 	}
-	if _, ok := store.Entries[keyName]; !ok {
-		return fmt.Errorf("key not found: %s", keyName)
+
+	// Check every key before deleting so a missing one leaves the store untouched.
+	for _, k := range args {
+		if _, ok := store.Entries[k]; !ok {
+			return fmt.Errorf("key not found: %s", k)
+		}
 	}
-	delete(store.Entries, keyName)
+	for _, k := range args {
+		delete(store.Entries, k)
+	}
 	encoded, err := encryptStore(store, env, key, time.Now().UTC())
 	if err != nil {
 		return err

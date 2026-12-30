@@ -215,25 +215,26 @@ ek set API_TOKEN="xxxxx" DB_PASSWORD=yyyyy
 
 同じ key が存在する場合は上書きする。成功時は stdout なしとする。
 
-### `ek unset KEY`
+### `ek unset KEY...`
 
-指定 key を削除する。
+指定 key をすべて削除する。
 
 ```sh
 ek unset API_TOKEN
+ek unset API_TOKEN DB_PASSWORD
 ```
 
 処理:
 
-1. KEY を validate する
+1. KEY をすべて validate する
 2. LocalAuthentication で認証する
 3. keystore から DEK を取得する
 4. KVS ファイルを復号する
-5. key が存在することを確認する
+5. すべての key が存在することを確認する
 6. `entries` から削除する
 7. 新しい nonce で再暗号化し、atomic write する
 
-key が存在しない場合は失敗する。
+1 つでも key が存在しない場合は失敗し、何も削除しない。
 
 ```text
 key not found: API_TOKEN

@@ -60,7 +60,7 @@ Supported commands:
 - `list [-v|--values]`
 - `get KEY`
 - `set KEY [VALUE]` or `set KEY=VALUE [KEY=VALUE ...]`
-- `unset KEY`
+- `unset KEY...`
 - `export-to-environment-var KEY...`
 - `unset-environment-var`
 - `destroy`

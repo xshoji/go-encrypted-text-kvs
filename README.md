@@ -201,9 +201,16 @@ ek copy --ttl 10s API_TOKEN
 
 `--ttl` must appear before `KEY`. The clipboard is cleared only if it still holds the copied value, so anything you copy in the meantime is left alone.
 
-### `ek unset KEY`
+### `ek unset KEY...`
 
-Deletes a key-value pair.
+Deletes one or more key-value pairs.
+
+```sh
+ek unset API_TOKEN
+ek unset API_TOKEN DB_PASSWORD
+```
+
+All keys are removed in one authenticated write. If any key is missing, nothing is deleted.
 
 ### `ek export-env [KEY...]`
 
