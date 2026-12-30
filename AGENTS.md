@@ -59,7 +59,7 @@ Supported commands:
 - `init`
 - `list [--detail|-d]`
 - `get KEY`
-- `set KEY VALUE`
+- `set KEY [VALUE]` or `set KEY=VALUE [KEY=VALUE ...]`
 - `unset KEY`
 - `export-to-environment-var KEY...`
 - `unset-environment-var`

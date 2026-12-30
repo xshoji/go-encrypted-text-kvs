@@ -42,6 +42,47 @@ func TestValidateValue(t *testing.T) {
 	}
 }
 
+func TestParseSetArgs(t *testing.T) {
+	entries, err := parseSetArgs([]string{"A=1", "B=two", "C=a=b", "D="})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"A": "1", "B": "two", "C": "a=b", "D": ""}
+	if len(entries) != len(want) {
+		t.Fatalf("entries = %v", entries)
+	}
+	for k, v := range want {
+		if entries[k] != v {
+			t.Fatalf("entries[%q] = %q, want %q", k, entries[k], v)
+		}
+	}
+}
+
+func TestParseSetArgsLegacyForm(t *testing.T) {
+	entries, err := parseSetArgs([]string{"KEY", "value=with=equals"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries["KEY"] != "value=with=equals" {
+		t.Fatalf("entries = %v", entries)
+	}
+}
+
+func TestParseSetArgsRejectsInvalidArguments(t *testing.T) {
+	for _, args := range [][]string{
+		{},
+		{"A=1", "B"},
+		{"A=1", "=2"},
+		{"A=1", "1B=2"},
+		{"A=1", "B=x\r"},
+		{"KEY", "VALUE", "EXTRA"},
+	} {
+		if _, err := parseSetArgs(args); err == nil {
+			t.Fatalf("args %q passed", args)
+		}
+	}
+}
+
 func TestShellQuote(t *testing.T) {
 	got := shellQuote("foo'bar")
 	want := `'foo'"'"'bar'`

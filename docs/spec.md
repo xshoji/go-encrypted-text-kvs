@@ -180,7 +180,7 @@ key が存在しない場合は stderr に以下を出して失敗する。
 key not found: API_TOKEN
 ```
 
-### `ek set KEY [VALUE]`
+### `ek set KEY [VALUE]` / `ek set KEY=VALUE [KEY=VALUE ...]`
 
 key-value を追加または更新する。
 
@@ -188,7 +188,10 @@ key-value を追加または更新する。
 ek set API_TOKEN "xxxxx"
 cat memo.txt | ek set MEMO
 ek set MEMO < memo.txt
+ek set API_TOKEN="xxxxx" DB_PASSWORD=yyyyy
 ```
+
+`KEY=VALUE` 形式では複数の pair を 1 回の認証・再暗号化で設定する。区切りは最初の `=` のみなので、value に `=` を含められる。最初の引数が `=` を含む場合は全引数を `KEY=VALUE` として扱い、stdin は読まない。
 
 処理:
 

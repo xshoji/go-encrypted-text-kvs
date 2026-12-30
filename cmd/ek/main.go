@@ -164,6 +164,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w, "  ek [--file PATH] list")
 	fmt.Fprintln(w, "  ek [--file PATH] get KEY")
 	fmt.Fprintln(w, "  ek [--file PATH] set KEY [VALUE]")
+	fmt.Fprintln(w, "  ek [--file PATH] set KEY=VALUE [KEY=VALUE ...]")
 	fmt.Fprintln(w, "  ek [--file PATH] mv OLD_KEY NEW_KEY")
 	fmt.Fprintln(w, "  ek [--file PATH] copy [--ttl DURATION] KEY")
 	fmt.Fprintln(w, "  ek [--file PATH] unset KEY")
@@ -267,12 +268,41 @@ func runGet(filePath string, args []string) error {
 }
 
 func runSet(filePath string, args []string) error {
-	if len(args) < 1 || len(args) > 2 {
-		return usageError{"set requires KEY and optional VALUE"}
+	entries, err := parseSetArgs(args)
+	if err != nil {
+		return err
+	}
+	store, env, key, path, err := loadAuthenticatedStoreForWrite(filePath, "Authenticate to set encrypted value")
+	if err != nil {
+		return err
+	}
+	for k, v := range entries {
+		store.Entries[k] = v
+	}
+	encoded, err := encryptStore(store, env, key, time.Now().UTC())
+	if err != nil {
+		return err
+	}
+	return writeFileAtomic(path, encoded, 0o600)
+}
+
+// parseSetArgs accepts either "KEY [VALUE]" (VALUE falls back to stdin) or
+// "KEY=VALUE [KEY=VALUE ...]", which sets many pairs in one authenticated write.
+func parseSetArgs(args []string) (map[string]string, error) {
+	if len(args) == 0 {
+		return nil, usageError{"set requires KEY=VALUE, or KEY and optional VALUE"}
+	}
+
+	if strings.Contains(args[0], "=") {
+		return parseSetPairs(args)
+	}
+
+	if len(args) > 2 {
+		return nil, usageError{"set requires KEY=VALUE, or KEY and optional VALUE"}
 	}
 	keyName := args[0]
 	if err := validateKey(keyName); err != nil {
-		return err
+		return nil, err
 	}
 	var value string
 	if len(args) == 2 {
@@ -280,23 +310,32 @@ func runSet(filePath string, args []string) error {
 	} else {
 		content, err := io.ReadAll(os.Stdin)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		value = string(content)
 	}
 	if err := validateValue(value); err != nil {
-		return err
+		return nil, err
 	}
-	store, env, key, path, err := loadAuthenticatedStoreForWrite(filePath, "Authenticate to set encrypted value")
-	if err != nil {
-		return err
+	return map[string]string{keyName: value}, nil
+}
+
+func parseSetPairs(args []string) (map[string]string, error) {
+	entries := make(map[string]string, len(args))
+	for _, a := range args {
+		keyName, value, ok := strings.Cut(a, "=")
+		if !ok {
+			return nil, usageError{fmt.Sprintf("invalid argument %q: expected KEY=VALUE", a)}
+		}
+		if err := validateKey(keyName); err != nil {
+			return nil, err
+		}
+		if err := validateValue(value); err != nil {
+			return nil, err
+		}
+		entries[keyName] = value
 	}
-	store.Entries[keyName] = value
-	encoded, err := encryptStore(store, env, key, time.Now().UTC())
-	if err != nil {
-		return err
-	}
-	return writeFileAtomic(path, encoded, 0o600)
+	return entries, nil
 }
 
 func runMove(filePath string, args []string) error {

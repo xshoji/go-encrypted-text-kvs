@@ -157,7 +157,7 @@ Prints `KEY=value` lines.
 
 Prints the value for `KEY` to stdout without adding a trailing newline.
 
-### `ek set KEY [VALUE]`
+### `ek set KEY [VALUE]` / `ek set KEY=VALUE [KEY=VALUE ...]`
 
 Adds or updates a key-value pair.
 
@@ -167,6 +167,15 @@ If `VALUE` is omitted, reads the value from stdin:
 cat memo.txt | ek set MEMO
 ek set MEMO < memo.txt
 ```
+
+Use the `KEY=VALUE` form to set several pairs in one authenticated write. Everything after the first `=` is the value, so values may contain `=`:
+
+```sh
+ek set OPENAI_API_KEY=sk-... STRIPE_SECRET_KEY=sk_live_...
+ek set MEMO=a=b
+```
+
+When the first argument contains `=`, every argument must be `KEY=VALUE`; stdin is not read.
 
 Keys must match:
 
